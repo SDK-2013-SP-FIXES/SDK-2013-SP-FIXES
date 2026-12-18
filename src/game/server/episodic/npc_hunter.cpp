@@ -4837,6 +4837,10 @@ int CNPC_Hunter::MeleeAttack1Conditions ( float flDot, float flDist )
 		return COND_NONE;
 	}
 		
+	// Swat anyone standing on our back. The checks below only look in front of us.
+	if ( GetEnemy()->GetGroundEntity() == this )
+		return COND_CAN_MELEE_ATTACK1;
+
 	if ( flDist > HUNTER_MELEE_REACH )
 	{
 		// Translate a hit vehicle into its passenger if found

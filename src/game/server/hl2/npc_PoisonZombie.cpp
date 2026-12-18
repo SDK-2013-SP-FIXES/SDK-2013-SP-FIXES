@@ -436,7 +436,8 @@ void CNPC_PoisonZombie::Event_Killed( const CTakeDamageInfo &info )
 		EmitSound( "NPC_PoisonZombie.Die" );
 	}
 
-	if ( !m_fIsTorso )
+	// The nest stays on our back while a barnacle has us, so crabs can't bail out into it
+	if ( !m_fIsTorso && !IsEFlagSet( EFL_IS_BEING_LIFTED_BY_BARNACLE ) )
 	{
 		EvacuateNest(info.GetDamageType() == DMG_BLAST, info.GetDamage(), info.GetAttacker() );
 	}
@@ -630,13 +631,12 @@ Vector CNPC_PoisonZombie::HeadTarget( const Vector &posSrc )
 //-----------------------------------------------------------------------------
 void CNPC_PoisonZombie::BreatheOffShort( void )
 {
-	if ( m_bNearEnemy )
+	// The breath patches are gone after StopLoopingSounds(), but pain sounds can
+	// still play, e.g. when a barnacle grabs us.
+	CSoundPatch *pBreathSound = m_bNearEnemy ? m_pFastBreathSound : m_pSlowBreathSound;
+	if ( pBreathSound )
 	{
-		ENVELOPE_CONTROLLER.SoundPlayEnvelope( m_pFastBreathSound, SOUNDCTRL_CHANGE_VOLUME, envPoisonZombieBreatheVolumeOffShort, ARRAYSIZE(envPoisonZombieBreatheVolumeOffShort) );
-	}
-	else
-	{
-		ENVELOPE_CONTROLLER.SoundPlayEnvelope( m_pSlowBreathSound, SOUNDCTRL_CHANGE_VOLUME, envPoisonZombieBreatheVolumeOffShort, ARRAYSIZE(envPoisonZombieBreatheVolumeOffShort) );
+		ENVELOPE_CONTROLLER.SoundPlayEnvelope( pBreathSound, SOUNDCTRL_CHANGE_VOLUME, envPoisonZombieBreatheVolumeOffShort, ARRAYSIZE(envPoisonZombieBreatheVolumeOffShort) );
 	}
 }
 

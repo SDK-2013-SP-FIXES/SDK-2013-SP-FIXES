@@ -527,6 +527,10 @@ bool CNPC_BaseZombie::OverrideMoveFacing( const AILocalMoveGoal_t &move, float f
 //-----------------------------------------------------------------------------
 int CNPC_BaseZombie::MeleeAttack1Conditions ( float flDot, float flDist )
 {
+	// Swat anyone standing on our head. The checks below only look in front of us.
+	if ( GetEnemy() && GetEnemy()->GetGroundEntity() == this )
+		return COND_CAN_MELEE_ATTACK1;
+
 	float range = GetClawAttackRange();
 
 	if (flDist > range )
@@ -539,10 +543,6 @@ int CNPC_BaseZombie::MeleeAttack1Conditions ( float flDot, float flDist )
 			if( GetEnemy()->IsPlayer() )
 			{
 				CBasePlayer *pPlayer = ToBasePlayer( GetEnemy() );
-
-				// If a player is standing on this, always allow attack
-				if (pPlayer->GetGroundEntity() == this)
-					return COND_CAN_MELEE_ATTACK1;
 
 				Assert( pPlayer != NULL );
 
@@ -591,11 +591,8 @@ int CNPC_BaseZombie::MeleeAttack1Conditions ( float flDot, float flDist )
 #ifdef HL2_EPISODIC
 
 		// If our trace was unobstructed but we were shooting 
-		if (GetEnemy())
-		{
-			if (GetEnemy()->Classify() == CLASS_BULLSEYE || GetEnemy()->GetGroundEntity() == this)
-				return COND_CAN_MELEE_ATTACK1;
-		}
+		if ( GetEnemy() && GetEnemy()->Classify() == CLASS_BULLSEYE )
+			return COND_CAN_MELEE_ATTACK1;
 
 #endif // HL2_EPISODIC
 

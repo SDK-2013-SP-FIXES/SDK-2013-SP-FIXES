@@ -2996,10 +2996,7 @@ bool CNPC_Antlion::HandleInteraction( int interactionType, void *data, CBaseComb
 		return true;
 	}
 
-	// fixed for episodic: allow interactions to fall through in the base class. ifdefed away
-	// for mainline in case anything depends on this bug.
 #ifdef HL2_EPISODIC
-	
 	if ( interactionType == g_interactionAntlionFiredAtTarget )
 	{
 		// Bump out our attack time
@@ -3009,11 +3006,9 @@ bool CNPC_Antlion::HandleInteraction( int interactionType, void *data, CBaseComb
 			SetNextAttack( gpGlobals->curtime + flDuration );
 		}
 	}
+#endif
 
 	return BaseClass::HandleInteraction( interactionType, data, sender );
-#else
-	return false;
-#endif
 }
 
 //-----------------------------------------------------------------------------

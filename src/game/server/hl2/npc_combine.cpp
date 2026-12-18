@@ -2973,6 +2973,10 @@ bool CNPC_Combine::CanGrenadeEnemy( bool bUseFreeKnowledge )
 //-----------------------------------------------------------------------------
 int CNPC_Combine::MeleeAttack1Conditions ( float flDot, float flDist )
 {
+	// Kick anyone standing on our head. The checks below only look in front of us.
+	if ( GetEnemy() && GetEnemy()->GetGroundEntity() == this && dynamic_cast<CBaseHeadcrab *>(GetEnemy()) == NULL )
+		return COND_CAN_MELEE_ATTACK1;
+
 	if (flDist > 64)
 	{
 		return COND_NONE; // COND_TOO_FAR_TO_ATTACK;

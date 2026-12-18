@@ -28,9 +28,7 @@
 #include "npc_BaseZombie.h"
 #include "modelentities.h"
 
-#if HL2_EPISODIC
 #include "npc_antlion.h"
-#endif
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -488,7 +486,6 @@ void CNPC_Barnacle::BarnacleThink ( void )
 			else
 			{
 				// Finished digesting
-#if HL2_EPISODIC
 				// have to save this off because LostPrey() resets it (and if we take damage before hitting that,
 				// then the dead thing will go flying)
 				bool poisoned = m_bSwallowingPoison;
@@ -500,10 +497,6 @@ void CNPC_Barnacle::BarnacleThink ( void )
 				{	// hurt me
 					TakeDamage( CTakeDamageInfo( this, this, m_iHealth, DMG_ACID ) );
 				}
-#else
-				LostPrey( true ); // Remove all evidence
-				m_flDigestFinish = 0;
-#endif
 			}
 		}
 	}
@@ -533,7 +526,6 @@ void CNPC_Barnacle::BarnacleThink ( void )
 			else
 			{
 				// Finished digesting
-#if HL2_EPISODIC
 				// have to save this off because LostPrey() resets it (and if we take damage before hitting that,
 				// then the dead thing will go flying)
 				bool poisoned = m_bSwallowingPoison;
@@ -545,10 +537,6 @@ void CNPC_Barnacle::BarnacleThink ( void )
 				{	// hurt me
 					TakeDamage( CTakeDamageInfo( this, this, m_iHealth, DMG_ACID ) );
 				}
-#else
-				LostPrey( true ); // Remove all evidence
-				m_flDigestFinish = 0;
-#endif
 			}
 		}
 	}
@@ -1048,16 +1036,9 @@ void CNPC_Barnacle::LiftRagdoll( float flBiteZOffset )
 
   		if ( GetEnemy()->Classify() == CLASS_ZOMBIE )
 		{
-			// lifted the prey high enough to see it's a zombie. Spit it out.
-			if ( hl2_episodic.GetBool() )
-			{
-				m_bLiftingPrey = false;
-				SetActivity( (Activity)ACT_BARNACLE_BITE_SMALL_THINGS );
-			}
-			else
-			{
-				SpitPrey();
-			}
+			// lifted the prey high enough to see it's a zombie. Bite the headcrab off.
+			m_bLiftingPrey = false;
+			SetActivity( (Activity)ACT_BARNACLE_BITE_SMALL_THINGS );
 			return;
 		}
 
@@ -1640,19 +1621,15 @@ void CNPC_Barnacle::BitePrey( void )
 	}
 
 	
-#if HL2_EPISODIC
 	m_bSwallowingPoison = IsPoisonous(pVictim);
 	unsigned int enemyClass = GetEnemy()->Classify();
-#endif
 	// DMG_CRUSH because we don't wan't to impart physics forces
 
 	pVictim->TakeDamage( CTakeDamageInfo( this, this, nDamage, iDamageType | DMG_CRUSH ) );
 
 	m_cGibs = 3;
 
-	// In episodic, bite the zombie's headcrab off & drop the body
-#ifdef HL2_EPISODIC
-
+	// Bite the zombie's headcrab off & drop the body
 	if ( enemyClass == CLASS_ZOMBIE )
 	{
 		if ( m_hRagdoll )
@@ -1673,7 +1650,7 @@ void CNPC_Barnacle::BitePrey( void )
 		return;
 	}
 
-	// in episodic, where barnacles can eat antlions, vanish the ragdoll because the gibs will spray everywhere
+	// Barnacles that eat antlions vanish the ragdoll because the gibs will spray everywhere
 	// and hide it.
 	if ( enemyClass == CLASS_ANTLION )
 	{
@@ -1698,8 +1675,6 @@ void CNPC_Barnacle::BitePrey( void )
 
 		return;
 	}
-
-#endif
 
 	// Players are never swallowed, nor is anything we don't have a ragdoll for
 	if ( !m_hRagdoll || pVictim->IsPlayer() )
@@ -1917,9 +1892,7 @@ void CNPC_Barnacle::LostPrey( bool bRemoveRagdoll )
 	RemoveRagdoll( bRemoveRagdoll );
 	m_bLiftingPrey = false;
 	m_bSwallowingPrey = false;
-#if HL2_EPISODIC
 	m_bSwallowingPoison = false;
-#endif
 	SetEnemy( NULL );
 
 
@@ -2195,7 +2168,6 @@ void CNPC_Barnacle::WaitTillDead ( void )
 	}
 }
 
-#if HL2_EPISODIC
 //=========================================================
 // Some creatures are poisonous to barnacles, and the barnacle
 // will die after consuming them. This determines if a given 
@@ -2223,6 +2195,8 @@ bool CNPC_Barnacle::IsPoisonous( CBaseEntity *pVictim )
 	
 	return false;
 }
+
+#if HL2_EPISODIC
 
 
 

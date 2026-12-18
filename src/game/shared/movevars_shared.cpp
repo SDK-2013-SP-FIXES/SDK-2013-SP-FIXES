@@ -110,7 +110,7 @@ ConVar  sv_waterdist	( "sv_waterdist","12", FCVAR_REPLICATED | FCVAR_DEVELOPMENT
 static void OnSkyNameChanged(IConVar* pCVar, const char* pszOldValue, float flOldValue)
 {
 	// Tell the view renderer that we have swapped skies
-	if (!view->BSetupSkyBox(sv_skyname.GetString()))
+	if (view && !view->BSetupSkyBox(sv_skyname.GetString()))
 	{
 		Warning("Some/all faces of the \"%s\" SkyBox are missing or corrupted.\n", sv_skyname.GetString());
 	}

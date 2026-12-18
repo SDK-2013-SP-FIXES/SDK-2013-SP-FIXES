@@ -99,6 +99,10 @@ int CWeaponCrowbar::WeaponMeleeAttack1Condition( float flDot, float flDist )
 	if (!pEnemy)
 		return COND_NONE;
 
+	// Swing at anyone standing on our head. The checks below only look in front of us.
+	if ( pEnemy->GetGroundEntity() == pNPC )
+		return COND_CAN_MELEE_ATTACK1;
+
 	Vector vecVelocity;
 	vecVelocity = pEnemy->GetSmoothedVelocity( );
 
